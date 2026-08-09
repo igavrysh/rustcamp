@@ -1,0 +1,7 @@
+error[E0596]: cannot borrow data in dereference of `EmailString` as mutable
+ --> tests/invariant/invariant_is_failing.rs:8:19
+  |
+8 |     let mut raw = email.as_mut();
+  |                   ^^^^^ cannot borrow as mutable
+  |
+  = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `EmailString`
