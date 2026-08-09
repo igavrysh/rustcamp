@@ -675,4 +675,16 @@ mod tests {
         assert_eq!(l.pop_back(), None);
         assert_eq!(l.pop_front(), None);
     }
+
+    #[test]
+    fn test_stack_overflow_if_custom_drop_is_required() {
+        {
+            let mut list = DoubleLinkedList::new();
+            let huge_array_size = 16 * 1024 * 1024;
+            for i in 0..huge_array_size {
+                list.push_front(i);
+            }
+            assert_eq!(list.pop_front(), Some(huge_array_size - 1));
+        }
+    }
 }
