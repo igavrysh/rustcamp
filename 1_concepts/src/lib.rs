@@ -1,4 +1,6 @@
+use std::mem;
 use std::sync::{Arc, Mutex, Weak};
+use mem::replace;
 
 type Link<T> = Option<Arc<Mutex<Node<T>>>>;
 type WeakLink<T> = Option<Weak<Mutex<Node<T>>>>;
@@ -200,13 +202,117 @@ impl<T> DoubleLinkedList<T> {
     }
 }
 
+// impl<T> Drop for DoubleLinkedList<T> {
+//     fn drop(&mut self) {
+//         // Option A: If your list uses clear/pop methods:
+//         // while self.pop_front().is_some() {}
+//
+//         // Option B: Manual iterative teardown without recursion:
+//         // Take ownership of the head's next link to break the head sentinel connection
+//         let mut cur = self.head.lock().unwrap().next.take();
+//
+//         while let Some(node_arc) = cur {
+//             // Lock the current node and clear its references
+//             if let Ok(mut node) = node_arc.lock() {
+//                 // Break the forward strong Arc link to the next node
+//                 cur = node.next.take();
+//                 // Clear the backward weak link
+//                 node.prev = None;
+//                 // Drop node value if present
+//                 node.value = None;
+//             } else {
+//                 break;
+//             }
+//         }
+//
+//         // Clear the tail sentinel's references as well
+//         if let Ok(mut tail) = self.tail.lock() {
+//             tail.prev = None;
+//             tail.next = None;
+//         }
+//     }
+// }
+
+
+impl<T> Drop for DoubleLinkedList<T> {
+    fn drop(&mut self) {
+        // println!("Head strong count before drop: {}", Arc::strong_count(&self.head));
+        // println!("Tail strong count before drop: {}", Arc::strong_count(&self.tail));
+
+        let mut curr_link = replace(&mut self.head.lock().unwrap().next, None);
+        while let Some(node_arc) = curr_link {
+            if let Ok(mut node) = node_arc.lock() {
+                curr_link = replace(&mut node.next, None);
+            } else {
+                panic!("Attempted to drop double-linked list without a lock");
+            }
+        }
+        let _ = replace(&mut self.head.lock().unwrap().next, None);
+        let _ = replace(&mut self.tail.lock().unwrap().prev, None);
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use std::alloc::{GlobalAlloc, Layout, System};
     use crate::DoubleLinkedList;
     use std::collections::HashSet;
     use std::sync::{Arc, Barrier};
+    use std::sync::atomic::{AtomicIsize, Ordering};
     use std::thread;
     use std::thread::JoinHandle;
+    use serial_test::serial;
+
+    struct TrackingAllocator;
+
+    static ALLOCATED: AtomicIsize = AtomicIsize::new(0);
+
+    unsafe impl GlobalAlloc for TrackingAllocator {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            let ptr = System.alloc(layout);
+            if !ptr.is_null() {
+                ALLOCATED.fetch_add(layout.size() as isize, Ordering::SeqCst);
+            }
+            ptr
+        }
+
+        unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+            System.dealloc(ptr, layout);
+            ALLOCATED.fetch_sub(layout.size() as isize, Ordering::SeqCst);
+        }
+    }
+
+    #[global_allocator]
+    static A: TrackingAllocator = TrackingAllocator;
+
+    #[test]
+    #[serial]
+    fn test_leak_when_lists_created_and_dropped() {
+        let start_bytes = ALLOCATED.load(Ordering::SeqCst);
+
+        {
+            //let t = 1;
+            const TRIES: usize = 100_000;
+            const LIST_SIZE: usize = 10;
+
+            for _ in 0..TRIES {
+                let list = DoubleLinkedList::new();
+                for i in 0..LIST_SIZE {
+                    list.push_front(i);
+                    list.push_back(i);
+                }
+            }
+        }
+
+        let end_bytes = ALLOCATED.load(Ordering::SeqCst);
+        assert_eq!(
+            start_bytes, end_bytes,
+            "Memory leaked! {} bytes remained allocated.",
+            end_bytes - start_bytes
+        );
+
+        // 375849475
+    }
 
     #[test]
     fn test_initial_invariant() {
