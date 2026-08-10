@@ -45,7 +45,8 @@ fn test_leak_when_lists_created_and_dropped() {
     let end = THREAD_ALLOCATED.with(|c| c.get());
 
     assert_eq!(
-        start, end,
+        start,
+        end,
         "Memory leaked! {} bytes remained allocated.",
         end - start
     );
