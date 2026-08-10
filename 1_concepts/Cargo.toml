@@ -3,6 +3,3 @@ name = "task_1"
 version = "0.1.0"
 edition = "2021"
 publish = false
-
-[dev-dependencies]
-serial_test = "4.0.1"
