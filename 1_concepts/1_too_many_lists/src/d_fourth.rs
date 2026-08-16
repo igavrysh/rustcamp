@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Ref, RefCell};
 use std::rc::Rc;
 
 pub struct List<T> {
@@ -46,23 +46,33 @@ impl<T> List<T> {
     }
 
     pub fn pop_front(&mut self) -> Option<T> {
-        self.head.take().and_then(|front| {
-            match front.borrow_mut().next.take() {
-                None => {
-                    self.tail = None;
-                    self.head = None;
-                },
+        self.head.take().and_then(|old_head| {
+            match old_head.borrow_mut().next.take() {
                 Some(next) => {
                     next.borrow_mut().prev = None;
                     self.head = Some(next)
-                }
+                },
+                None => {
+                    self.tail.take();
+                },
             };
 
-            match Rc::try_unwrap(front) {
-                Err(e) => None,
-                Ok(node) => Some(node.into_inner().elem)
-            }
+            Some(Rc::try_unwrap(old_head).ok().unwrap().into_inner().elem)
         })
+    }
+
+    pub fn peek_front(&self) -> Option<Ref<'_, T>> {
+        self.head.as_ref()
+            .map(|node| {
+                // let s = node.borrow();
+                Ref::map(node.borrow(), |node| &node.elem)
+            })
+    }
+}
+
+impl<T> Drop for List<T> {
+    fn drop(&mut self) {
+        while self.pop_front().is_some() {}
     }
 }
 
@@ -91,6 +101,16 @@ mod test {
 
         assert_eq!(list.pop_front(), Some(1));
         assert_eq!(list.pop_front(), None);
+    }
+
+    #[test]
+    fn peek() {
+        let mut list = List::new();
+        assert!(list.peek_front().is_none());
+        list.push_front(1);
+        list.push_front(2);
+        list.push_front(3);
+        assert_eq!(&*list.peek_front().unwrap(), &3)
     }
 }
 
