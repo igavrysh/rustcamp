@@ -46,26 +46,51 @@ impl<T> List<T> {
     }
 
     pub fn pop_front(&mut self) -> Option<T> {
-        let s: Option<T> = self.head.take().and_then(|front| {
-            self.head = match front.borrow_mut().next.take() {
-                None => None,
+        self.head.take().and_then(|front| {
+            match front.borrow_mut().next.take() {
+                None => {
+                    self.tail = None;
+                    self.head = None;
+                },
                 Some(next) => {
                     next.borrow_mut().prev = None;
-                    Some(next)
+                    self.head = Some(next)
                 }
             };
 
-            // let s = match Rc::try_unwrap(front).and_then(|node| {
-            //     node.into_inner().elem
-            // }) {
-            //     Err(_) => None,
-            //     Ok(elem) => Some(elem),
-            // };
+            match Rc::try_unwrap(front) {
+                Err(e) => None,
+                Ok(node) => Some(node.into_inner().elem)
+            }
+        })
+    }
+}
 
-            None
-        });
+#[cfg(test)]
+mod test {
+    use super::List;
 
-        None
+    #[test]
+    fn basics() {
+        let mut list = List::new();
+
+        assert_eq!(list.pop_front(), None);
+
+        list.push_front(1);
+        list.push_front(2);
+        list.push_front(3);
+
+        assert_eq!(list.pop_front(), Some(3));
+        assert_eq!(list.pop_front(), Some(2));
+
+        list.push_front(4);
+        list.push_front(5);
+
+        assert_eq!(list.pop_front(), Some(5));
+        assert_eq!(list.pop_front(), Some(4));
+
+        assert_eq!(list.pop_front(), Some(1));
+        assert_eq!(list.pop_front(), None);
     }
 }
 
