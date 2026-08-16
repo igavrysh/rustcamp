@@ -44,5 +44,28 @@ impl<T> List<T> {
             }
         }
     }
+
+    pub fn pop_front(&mut self) -> Option<T> {
+        let s: Option<T> = self.head.take().and_then(|front| {
+            self.head = match front.borrow_mut().next.take() {
+                None => None,
+                Some(next) => {
+                    next.borrow_mut().prev = None;
+                    Some(next)
+                }
+            };
+
+            // let s = match Rc::try_unwrap(front).and_then(|node| {
+            //     node.into_inner().elem
+            // }) {
+            //     Err(_) => None,
+            //     Ok(elem) => Some(elem),
+            // };
+
+            None
+        });
+
+        None
+    }
 }
 
