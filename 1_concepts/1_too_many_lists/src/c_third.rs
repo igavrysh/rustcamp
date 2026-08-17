@@ -19,15 +19,17 @@ impl<T> List<T> {
     }
 
     pub fn prepend(&self, elem: T) -> List<T> {
-        List { head: Some(Rc::new(Node {
-            elem,
-            next: self.head.clone(),
-        })) }
+        List {
+            head: Some(Rc::new(Node {
+                elem,
+                next: self.head.clone(),
+            })),
+        }
     }
 
     pub fn tail(&self) -> List<T> {
         List {
-            head: self.head.as_ref().and_then(|node| node.next.clone())
+            head: self.head.as_ref().and_then(|node| node.next.clone()),
         }
     }
 
@@ -42,7 +44,9 @@ pub struct Iter<'a, T> {
 
 impl<T> List<T> {
     pub fn iter(&self) -> Iter<'_, T> {
-        Iter { next: self.head.as_deref() }
+        Iter {
+            next: self.head.as_deref(),
+        }
     }
 }
 

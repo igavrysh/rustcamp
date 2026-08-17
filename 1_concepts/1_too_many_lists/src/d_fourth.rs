@@ -1,5 +1,4 @@
 use std::cell::{Ref, RefCell, RefMut};
-use std::ops::Deref;
 use std::rc::Rc;
 
 pub struct List<T> {
@@ -27,7 +26,10 @@ impl<T> Node<T> {
 
 impl<T> List<T> {
     pub fn new() -> Self {
-        List { head: None, tail: None }
+        List {
+            head: None,
+            tail: None,
+        }
     }
 
     pub fn push_front(&mut self, elem: T) {
@@ -38,7 +40,7 @@ impl<T> List<T> {
                 old_head.borrow_mut().prev = Some(new_head.clone());
                 new_head.borrow_mut().next = Some(old_head);
                 self.head = Some(new_head);
-            },
+            }
             None => {
                 self.head = Some(new_head.clone());
                 self.tail = Some(new_head);
@@ -53,7 +55,7 @@ impl<T> List<T> {
                 old_tail.borrow_mut().next = Some(new_tail.clone());
                 new_tail.borrow_mut().prev = Some(old_tail);
                 self.tail = Some(new_tail);
-            },
+            }
             None => {
                 self.head = Some(new_tail.clone());
                 self.tail = Some(new_tail);
@@ -67,10 +69,10 @@ impl<T> List<T> {
                 Some(next) => {
                     next.borrow_mut().prev = None;
                     self.head = Some(next)
-                },
+                }
                 None => {
                     self.tail.take();
-                },
+                }
             };
 
             Rc::try_unwrap(old_head).ok().unwrap().into_inner().elem
@@ -83,7 +85,7 @@ impl<T> List<T> {
                 Some(prev) => {
                     prev.borrow_mut().next = None;
                     self.tail = Some(prev);
-                },
+                }
                 None => {
                     self.head.take();
                 }
@@ -96,27 +98,27 @@ impl<T> List<T> {
 
     pub fn peek_front(&self) -> Option<Ref<'_, T>> {
         self.head.as_ref().map(|node| {
-                // let s = node.borrow();
+            // let s = node.borrow();
             Ref::map(node.borrow(), |node| &node.elem)
         })
     }
 
     pub fn peek_back(&self) -> Option<Ref<'_, T>> {
-        self.tail.as_ref().map(|node| {
-            Ref::map(node.borrow(), |node| &node.elem)
-        })
+        self.tail
+            .as_ref()
+            .map(|node| Ref::map(node.borrow(), |node| &node.elem))
     }
 
     pub fn peek_front_mut(&mut self) -> Option<RefMut<'_, T>> {
-        self.head.as_ref().map(|node| {
-            RefMut::map(node.borrow_mut(), |node| &mut node.elem)
-        })
+        self.head
+            .as_ref()
+            .map(|node| RefMut::map(node.borrow_mut(), |node| &mut node.elem))
     }
 
     pub fn peek_back_mut(&self) -> Option<RefMut<'_, T>> {
-        self.tail.as_ref().map(|node| {
-            RefMut::map(node.borrow_mut(), |node| &mut node.elem)
-        })
+        self.tail
+            .as_ref()
+            .map(|node| RefMut::map(node.borrow_mut(), |node| &mut node.elem))
     }
 }
 
@@ -151,11 +153,10 @@ impl<T> DoubleEndedIterator for IntoIter<T> {
     }
 }
 
-
 #[cfg(test)]
 mod test {
-    use super::List;
     use super::IntoIter;
+    use super::List;
 
     #[test]
     fn basics() {
@@ -233,4 +234,3 @@ mod test {
         assert_eq!(iter.next(), None);
     }
 }
-

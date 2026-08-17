@@ -35,7 +35,7 @@ impl<T> List<T> {
     }
 
     pub fn peek(&self) -> Option<&T> {
-        self.head.as_ref().map(|node | &node.elem)
+        self.head.as_ref().map(|node| &node.elem)
     }
 
     pub fn peek_mut(&mut self) -> Option<&mut T> {
@@ -46,7 +46,7 @@ impl<T> List<T> {
 impl<T> Drop for List<T> {
     fn drop(&mut self) {
         let mut cur_link = replace(&mut self.head, None);
-        while let Some(mut boxed_node) = replace(&mut cur_link, None){
+        while let Some(mut boxed_node) = replace(&mut cur_link, None) {
             cur_link = replace(&mut boxed_node.next, None);
         }
     }
@@ -74,7 +74,7 @@ pub struct Iter<'a, T> {
 impl<T> List<T> {
     pub fn iter(&self) -> Iter<'_, T> {
         Iter {
-            next: self.head.as_deref()
+            next: self.head.as_deref(),
         }
     }
 }
@@ -96,7 +96,9 @@ pub struct IterMut<'a, T> {
 
 impl<T> List<T> {
     pub fn iter_mut(&mut self) -> IterMut<'_, T> {
-        IterMut { next: self.head.as_deref_mut() }
+        IterMut {
+            next: self.head.as_deref_mut(),
+        }
     }
 }
 
