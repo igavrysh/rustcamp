@@ -155,7 +155,6 @@ impl<T> DoubleEndedIterator for IntoIter<T> {
 
 #[cfg(test)]
 mod test {
-    use super::IntoIter;
     use super::List;
 
     #[test]

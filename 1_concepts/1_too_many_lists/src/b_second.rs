@@ -147,15 +147,15 @@ mod test {
     }
 
     // #[test]
-    fn test_drop_long_list() {
-        {
-            let mut list = List::new();
-            let huge_array_size = 16 * 1024 * 1024;
-            for i in 0..huge_array_size {
-                list.push(i);
-            }
-        }
-    }
+    // fn test_drop_long_list() {
+    //     {
+    //         let mut list = List::new();
+    //         let huge_array_size = 16 * 1024 * 1024;
+    //         for i in 0..huge_array_size {
+    //             list.push(i);
+    //         }
+    //     }
+    // }
 
     #[test]
     fn peek() {

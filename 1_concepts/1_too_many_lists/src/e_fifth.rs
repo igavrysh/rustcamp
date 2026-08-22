@@ -4,8 +4,7 @@
 
 */
 
-use std::mem::replace;
-use std::{mem, ptr};
+use std::ptr;
 
 pub struct List<T> {
     head: Link<T>,
