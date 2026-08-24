@@ -1,19 +1,19 @@
 use std::mem::replace;
 
 #[derive(Debug)]
-struct Node {
+pub struct Node {
     elem: i32,
     next: Link,
 }
 
 #[derive(Debug)]
-enum Link {
+pub enum Link {
     Empty,
     More(Box<Node>),
 }
 
 #[derive(Debug)]
-struct List {
+pub struct List {
     head: Link,
 }
 

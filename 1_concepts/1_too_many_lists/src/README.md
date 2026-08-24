@@ -4,5 +4,9 @@ cargo +nightly miri test
 ```
 
 ```bash
-MIRIFLAGS='-Zmiri-tree-borrows' cargo +nightly miri test
+cargo +nightly miri run
+```
+
+```bash
+MIRIFLAGS='-Zmiri-tree-borrows' cargo +nightly miri run
 ```
